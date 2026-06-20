@@ -5,9 +5,15 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
   type User as FirebaseUser,
 } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
+
+const googleProvider = new GoogleAuthProvider()
+googleProvider.addScope('email')
+googleProvider.addScope('profile')
 import type { User, Workspace } from '@/types'
 import { mockWorkspace } from '@/lib/mock/users'
 
@@ -33,6 +39,11 @@ export async function signup(data: { name: string; email: string; password: stri
   const result = await createUserWithEmailAndPassword(auth, data.email, data.password)
   await updateProfile(result.user, { displayName: data.name })
   return { user: { ...toAppUser(result.user), name: data.name }, workspace: mockWorkspace }
+}
+
+export async function loginWithGoogle(): Promise<{ user: User; workspace: Workspace }> {
+  const result = await signInWithPopup(auth, googleProvider)
+  return { user: toAppUser(result.user), workspace: mockWorkspace }
 }
 
 export async function logout(): Promise<void> {

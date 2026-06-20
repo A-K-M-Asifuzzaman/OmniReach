@@ -14,6 +14,7 @@ import { mockWorkspace } from '@/lib/mock/users'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GradientButton } from '@/components/shared/GradientButton'
+import { GoogleButton } from '@/components/auth/GoogleButton'
 
 const schema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -61,6 +62,16 @@ export default function SignupPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
         <p className="mt-1 text-sm text-muted-foreground">14-day free trial · No credit card required</p>
+      </div>
+
+      {/* Google Sign Up */}
+      <GoogleButton redirectTo="/onboarding" label="Sign up with Google" />
+
+      {/* Divider */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 h-px bg-border" />
+        <span className="text-xs text-muted-foreground">or continue with email</span>
+        <div className="flex-1 h-px bg-border" />
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

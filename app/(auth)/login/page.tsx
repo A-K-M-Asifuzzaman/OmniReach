@@ -14,6 +14,7 @@ import { mockWorkspace } from '@/lib/mock/users'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GradientButton } from '@/components/shared/GradientButton'
+import { GoogleButton } from '@/components/auth/GoogleButton'
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -34,7 +35,7 @@ function LoginForm() {
 
   const onSubmit = async (data: FormData) => {
     try {
-      const { user, workspace } = await login(data.email, data.password)
+      const { user } = await login(data.email, data.password)
       setUser(user)
       setWorkspace({ ...mockWorkspace, ownerId: user.id })
       setAuthenticated(true)
@@ -56,6 +57,16 @@ function LoginForm() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
         <p className="mt-1 text-sm text-muted-foreground">Sign in to your OmniReach account</p>
+      </div>
+
+      {/* Google Sign In */}
+      <GoogleButton redirectTo={redirectTo} />
+
+      {/* Divider */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 h-px bg-border" />
+        <span className="text-xs text-muted-foreground">or continue with email</span>
+        <div className="flex-1 h-px bg-border" />
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
