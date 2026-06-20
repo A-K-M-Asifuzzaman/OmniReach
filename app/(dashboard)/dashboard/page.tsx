@@ -1,27 +1,56 @@
+import { PageHeader } from '@/components/shared/PageHeader'
+import { SectionCard } from '@/components/shared/SectionCard'
+import { GradientButton } from '@/components/shared/GradientButton'
+import { Plus, Sparkles } from 'lucide-react'
+
 export default function DashboardPage() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl brand-gradient">
-          <span className="text-2xl font-bold text-white">OR</span>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          <span className="brand-gradient-text">OmniReach</span>
-        </h1>
-        <p className="text-muted-foreground max-w-md">
-          AI-Powered Multi-Channel Marketing Platform. Scaffold complete — Step 0 done. ✅
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-          {['Types ✓', 'Mock Data ✓', 'API Stubs ✓', 'Zustand Store ✓', 'shadcn/ui ✓', 'Dark Theme ✓'].map(item => (
-            <div key={item} className="rounded-lg border bg-card px-4 py-2 text-center font-medium text-card-foreground">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Dashboard"
+        description="Welcome to OmniReach — your command center."
+        actions={
+          <GradientButton size="sm">
+            <Plus className="h-3.5 w-3.5" />
+            New Campaign
+          </GradientButton>
+        }
+      />
+
+      <SectionCard
+        title="Shell complete ✅"
+        description="Step 1 done — design system & app shell are live."
+        action={
+          <span className="flex items-center gap-1.5 text-xs text-purple-400 font-medium">
+            <Sparkles className="h-3.5 w-3.5" />
+            Next: STEP 2 — Auth & Onboarding
+          </span>
+        }
+      >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {[
+            'Collapsible sidebar ✓',
+            'Mobile sheet nav ✓',
+            'Topbar w/ controls ✓',
+            'Dark / light theme ✓',
+            'Brand gradient ✓',
+            'Workspace switcher ✓',
+            'Notifications bell ✓',
+            'User dropdown ✓',
+            'StatCard primitive ✓',
+            'SectionCard ✓',
+            'EmptyState ✓',
+            'Skeletons ✓',
+          ].map(item => (
+            <div
+              key={item}
+              className="rounded-lg border bg-background/50 px-3 py-2 text-xs font-medium text-foreground/80"
+            >
               {item}
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Next: STEP 1 — Design system & app shell
-        </p>
-      </div>
+      </SectionCard>
     </div>
   )
 }
