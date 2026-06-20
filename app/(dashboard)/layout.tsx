@@ -6,13 +6,17 @@ import { useAppStore } from '@/lib/store/app'
 import { onAuthChange } from '@/lib/api/auth'
 import { mockWorkspace } from '@/lib/mock/users'
 import { mockNotifications } from '@/lib/mock/tickets'
+import { usePathname } from 'next/navigation'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Topbar } from '@/components/layout/Topbar'
+import { BottomNav } from '@/components/layout/BottomNav'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/shared/LoadingSkeleton'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
+  const pathname = usePathname()
   const { setUser, setWorkspace, setAuthenticated, setNotifications } = useAppStore()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -70,9 +74,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
         <Topbar onMenuClick={() => setMobileOpen(true)} />
         <main className="flex-1 overflow-y-auto scrollbar-thin">
-          <div className="p-4 md:p-6">{children}</div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="p-4 md:p-6 pb-20 md:pb-6"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
+
+      {/* Mobile bottom nav */}
+      <BottomNav />
     </div>
   )
 }

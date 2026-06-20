@@ -3,6 +3,7 @@ import {
   MessageCircle, CheckCircle2, Smartphone, Mail, MessageSquare,
   Send, Globe, Phone, Megaphone, Zap, Users, FileText,
   ShoppingCart, CreditCard, Headphones, Shield, Camera,
+  Sparkles, CreditCard as BillingIcon,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -56,6 +57,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Automations', href: '/automations', icon: Zap },
       { label: 'Contacts', href: '/contacts', icon: Users },
       { label: 'Templates', href: '/templates', icon: FileText },
+      { label: 'AI Layer', href: '/ai', icon: Sparkles, color: '#d946ef' },
       { label: 'Ecommerce', href: '/ecommerce', icon: ShoppingCart, soon: true },
     ],
   },
@@ -63,6 +65,7 @@ export const navGroups: NavGroup[] = [
     id: 'platform',
     label: 'Platform',
     items: [
+      { label: 'Billing', href: '/billing', icon: BillingIcon },
       { label: 'Payment Automation', href: '/payment-automation', icon: CreditCard, soon: true },
       { label: 'Support Automation', href: '/support-automation', icon: Headphones, soon: true },
       { label: 'Domains', href: '/domains', icon: Globe, soon: true },
