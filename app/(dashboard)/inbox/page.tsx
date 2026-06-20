@@ -4,22 +4,24 @@ import { useState, useCallback } from 'react'
 import { ConversationList } from '@/components/inbox/ConversationList'
 import { ChatThread } from '@/components/inbox/ChatThread'
 import { ContactInfoPanel } from '@/components/inbox/ContactInfoPanel'
-import { mockConversations } from '@/lib/mock/conversations'
+import { useConversations } from '@/lib/hooks/useConversations'
 import type { Message } from '@/types'
 
 export default function InboxPage() {
+  const { conversations, markRead, changeStatus } = useConversations()
   const [selectedId, setSelectedId] = useState<string | null>('conv_1')
   const [sentMessages, setSentMessages] = useState<Record<string, Message[]>>({})
   const [showContactPanel, setShowContactPanel] = useState(true)
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list')
 
-  const selectedConv = mockConversations.find(c => c.id === selectedId)
+  const selectedConv = conversations.find(c => c.id === selectedId)
   const convSentMessages = selectedId ? (sentMessages[selectedId] ?? []) : []
 
   const handleSelect = useCallback((id: string) => {
     setSelectedId(id)
     setMobileView('chat')
-  }, [])
+    markRead(id)
+  }, [markRead])
 
   const handleBack = useCallback(() => {
     setMobileView('list')
@@ -51,6 +53,7 @@ export default function InboxPage() {
         ${mobileView === 'chat' ? 'hidden md:flex' : 'flex'}
       `}>
         <ConversationList
+          conversations={conversations}
           selectedId={selectedId}
           onSelect={handleSelect}
         />

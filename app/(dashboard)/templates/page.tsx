@@ -14,7 +14,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { mockTemplates } from '@/lib/mock/templates'
+import { useTemplates } from '@/lib/hooks/useTemplates'
 import { toast } from 'sonner'
 import type { Template } from '@/types'
 
@@ -40,7 +40,7 @@ function renderBodyPreview(body: string, maxLen = 120) {
   return trimmed.replace(/{{[^}]+}}/g, m => `[${m.slice(2, -2)}]`)
 }
 
-function TemplateCard({ tmpl, index }: { tmpl: Template; index: number }) {
+function TemplateCard({ tmpl, index, onDelete }: { tmpl: Template; index: number; onDelete: () => void }) {
   const ch = CHANNEL_CFG[tmpl.channel] ?? CHANNEL_CFG.whatsapp
   const st = STATUS_CFG[tmpl.status] ?? STATUS_CFG.draft
   const ChIcon = ch.Icon
@@ -131,7 +131,7 @@ function TemplateCard({ tmpl, index }: { tmpl: Template; index: number }) {
                 <Zap className="h-3.5 w-3.5" /> Use in Campaign
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="gap-2 text-xs cursor-pointer text-destructive">
+              <DropdownMenuItem onClick={onDelete} className="gap-2 text-xs cursor-pointer text-destructive">
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -143,28 +143,29 @@ function TemplateCard({ tmpl, index }: { tmpl: Template; index: number }) {
 }
 
 export default function TemplatesPage() {
+  const { templates, remove } = useTemplates()
   const [search, setSearch] = useState('')
   const [channelFilter, setChannelFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('All')
 
-  const totalUses = mockTemplates.reduce((s, t) => s + t.usageCount, 0)
+  const totalUses = templates.reduce((s, t) => s + t.usageCount, 0)
 
   const stats = [
-    { label: 'Total Templates', value: mockTemplates.length.toString(), icon: FileText, color: '#8b5cf6' },
-    { label: 'Approved', value: mockTemplates.filter(t => t.status === 'approved').length.toString(), icon: CheckCircle, color: '#10b981' },
-    { label: 'Pending Review', value: mockTemplates.filter(t => t.status === 'pending').length.toString(), icon: Clock, color: '#f59e0b' },
+    { label: 'Total Templates', value: templates.length.toString(), icon: FileText, color: '#8b5cf6' },
+    { label: 'Approved', value: templates.filter(t => t.status === 'approved').length.toString(), icon: CheckCircle, color: '#10b981' },
+    { label: 'Pending Review', value: templates.filter(t => t.status === 'pending').length.toString(), icon: Clock, color: '#f59e0b' },
     { label: 'Total Uses', value: totalUses.toLocaleString(), icon: BarChart2, color: '#3b82f6' },
   ]
 
   const channelTabs = [
-    { key: 'all', label: 'All', count: mockTemplates.length },
-    { key: 'whatsapp', label: 'WhatsApp', count: mockTemplates.filter(t => t.channel === 'whatsapp').length },
-    { key: 'email', label: 'Email', count: mockTemplates.filter(t => t.channel === 'email').length },
-    { key: 'sms', label: 'SMS', count: mockTemplates.filter(t => t.channel === 'sms').length },
+    { key: 'all', label: 'All', count: templates.length },
+    { key: 'whatsapp', label: 'WhatsApp', count: templates.filter(t => t.channel === 'whatsapp').length },
+    { key: 'email', label: 'Email', count: templates.filter(t => t.channel === 'email').length },
+    { key: 'sms', label: 'SMS', count: templates.filter(t => t.channel === 'sms').length },
   ]
 
   const filtered = useMemo(() => {
-    let list = [...mockTemplates]
+    let list = [...templates]
     if (search) list = list.filter(t =>
       t.name.toLowerCase().includes(search.toLowerCase()) ||
       t.body.toLowerCase().includes(search.toLowerCase())
@@ -181,7 +182,7 @@ export default function TemplatesPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Templates</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {mockTemplates.length} templates · {totalUses.toLocaleString()} total uses
+            {templates.length} templates · {totalUses.toLocaleString()} total uses
           </p>
         </div>
         <Link href="/templates/new">
@@ -269,7 +270,7 @@ export default function TemplatesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((tmpl, i) => (
-            <TemplateCard key={tmpl.id} tmpl={tmpl} index={i} />
+            <TemplateCard key={tmpl.id} tmpl={tmpl} index={i} onDelete={() => { remove(tmpl.id); toast.success('Template deleted') }} />
           ))}
         </div>
       )}

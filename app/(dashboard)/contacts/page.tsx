@@ -18,7 +18,8 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { mockContacts, mockSegments } from '@/lib/mock/contacts'
+import { useContacts } from '@/lib/hooks/useContacts'
+import { mockSegments } from '@/lib/mock/contacts'
 import type { Contact } from '@/types'
 
 const CHANNEL_CFG: Record<string, { Icon: React.ElementType; color: string }> = {
@@ -57,8 +58,8 @@ function SortIcon({ col, sortBy, dir }: { col: SortKey; sortBy: SortKey; dir: So
 }
 
 function ContactRow({
-  contact, selected, onToggle,
-}: { contact: Contact; selected: boolean; onToggle: () => void }) {
+  contact, selected, onToggle, onDelete,
+}: { contact: Contact; selected: boolean; onToggle: () => void; onDelete: () => void }) {
   const initials = contact.name.split(' ').map(n => n[0]).join('')
 
   return (
@@ -140,7 +141,7 @@ function ContactRow({
                 <Mail className="h-3.5 w-3.5" /> Send campaign
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-xs gap-2 cursor-pointer text-destructive">
+              <DropdownMenuItem onClick={onDelete} className="text-xs gap-2 cursor-pointer text-destructive">
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -152,6 +153,7 @@ function ContactRow({
 }
 
 export default function ContactsPage() {
+  const { contacts, loading, remove } = useContacts()
   const [search, setSearch] = useState('')
   const [segmentId, setSegmentId] = useState<string>('all')
   const [statusFilter, setStatusFilter] = useState<string>('all')
@@ -160,11 +162,11 @@ export default function ContactsPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [showFilters, setShowFilters] = useState(false)
 
-  const totalLTV = mockContacts.reduce((s, c) => s + (c.totalValue ?? 0), 0)
+  const totalLTV = contacts.reduce((s, c) => s + (c.totalValue ?? 0), 0)
 
   const stats = [
-    { label: 'Total Contacts', value: mockContacts.length.toLocaleString(), icon: Users, color: '#8b5cf6' },
-    { label: 'Active', value: mockContacts.filter(c => c.status === 'active').length.toString(), icon: UserCheck, color: '#10b981' },
+    { label: 'Total Contacts', value: contacts.length.toLocaleString(), icon: Users, color: '#8b5cf6' },
+    { label: 'Active', value: contacts.filter(c => c.status === 'active').length.toString(), icon: UserCheck, color: '#10b981' },
     { label: 'Segments', value: mockSegments.length.toString(), icon: Filter, color: '#3b82f6' },
     { label: 'Total LTV', value: `$${totalLTV.toLocaleString()}`, icon: DollarSign, color: '#f59e0b' },
   ]
@@ -175,7 +177,7 @@ export default function ContactsPage() {
   }
 
   const filtered = useMemo(() => {
-    let list = [...mockContacts]
+    let list = [...contacts]
     if (search) list = list.filter(c =>
       c.name.toLowerCase().includes(search.toLowerCase()) ||
       c.email?.toLowerCase().includes(search.toLowerCase()) ||
@@ -208,9 +210,20 @@ export default function ContactsPage() {
     })
   }
 
-  const bulkAction = (label: string) => {
-    toast.success(`${label} applied to ${selected.size} contacts`)
+  const bulkAction = async (label: string) => {
+    if (label === 'Delete') {
+      await Promise.all([...selected].map(id => remove(id)))
+      toast.success(`Deleted ${selected.size} contacts`)
+    } else {
+      toast.success(`${label} applied to ${selected.size} contacts`)
+    }
     setSelected(new Set())
+  }
+
+  const handleDelete = async (id: string) => {
+    await remove(id)
+    toast.success('Contact deleted')
+    setSelected(prev => { const n = new Set(prev); n.delete(id); return n })
   }
 
   const TH = ({ col, label, className }: { col?: SortKey; label: string; className?: string }) => (
@@ -239,7 +252,7 @@ export default function ContactsPage() {
           className={cn('flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors', segmentId === 'all' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground')}
         >
           <div className="flex items-center gap-2"><Users className="h-3.5 w-3.5" /> All Contacts</div>
-          <span className="text-[10px] font-bold">{mockContacts.length.toLocaleString()}</span>
+          <span className="text-[10px] font-bold">{contacts.length.toLocaleString()}</span>
         </button>
         {mockSegments.map(seg => (
           <button
@@ -267,7 +280,7 @@ export default function ContactsPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Contacts</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {mockContacts.length.toLocaleString()} contacts · {mockSegments.length} segments
+              {contacts.length.toLocaleString()} contacts · {mockSegments.length} segments
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -396,6 +409,7 @@ export default function ContactsPage() {
                       contact={contact}
                       selected={selected.has(contact.id)}
                       onToggle={() => toggleOne(contact.id)}
+                      onDelete={() => handleDelete(contact.id)}
                     />
                   ))
                 )}
@@ -404,7 +418,9 @@ export default function ContactsPage() {
           </div>
 
           <div className="flex items-center justify-between border-t px-4 py-3">
-            <p className="text-xs text-muted-foreground">Showing {filtered.length} of {mockContacts.length} contacts</p>
+            <p className="text-xs text-muted-foreground">
+              {loading ? 'Loading…' : `Showing ${filtered.length} of ${contacts.length} contacts`}
+            </p>
             <p className="text-xs text-muted-foreground">Page 1 of 1</p>
           </div>
         </div>

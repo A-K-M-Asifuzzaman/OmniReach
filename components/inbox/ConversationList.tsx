@@ -5,7 +5,6 @@ import { Search, Filter, MessageCircle, Mail, Globe, Camera, MessageSquare, Send
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { mockConversations } from '@/lib/mock/conversations'
 import type { Conversation } from '@/types'
 
 const CHANNEL_CONFIG: Record<string, { Icon: React.ElementType; color: string; label: string }> = {
@@ -93,18 +92,19 @@ function ConvItem({
 }
 
 interface ConversationListProps {
+  conversations: Conversation[]
   selectedId: string | null
   onSelect: (id: string) => void
 }
 
-export function ConversationList({ selectedId, onSelect }: ConversationListProps) {
+export function ConversationList({ conversations, selectedId, onSelect }: ConversationListProps) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [channelFilter, setChannelFilter] = useState<string>('all')
 
-  const totalUnread = mockConversations.reduce((s, c) => s + c.unreadCount, 0)
+  const totalUnread = conversations.reduce((s, c) => s + c.unreadCount, 0)
 
-  const filtered = mockConversations.filter(c => {
+  const filtered = conversations.filter(c => {
     const matchSearch = !search ||
       c.contact?.name?.toLowerCase().includes(search.toLowerCase()) ||
       c.lastMessage.toLowerCase().includes(search.toLowerCase())
@@ -142,8 +142,8 @@ export function ConversationList({ selectedId, onSelect }: ConversationListProps
         <div className="flex">
           {STATUS_TABS.map(tab => {
             const count = tab.id === 'all'
-              ? mockConversations.length
-              : mockConversations.filter(c => c.status === tab.id).length
+              ? conversations.length
+              : conversations.filter(c => c.status === tab.id).length
             return (
               <button
                 key={tab.id}

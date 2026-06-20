@@ -6,6 +6,7 @@ import { useAppStore } from '@/lib/store/app'
 import { onAuthChange } from '@/lib/api/auth'
 import { mockWorkspace } from '@/lib/mock/users'
 import { mockNotifications } from '@/lib/mock/tickets'
+import { seedWorkspaceIfEmpty } from '@/lib/firebase/seed'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Sidebar } from '@/components/layout/Sidebar'
@@ -24,12 +25,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     const unsubscribe = onAuthChange(user => {
       if (user) {
+        const ws = { ...mockWorkspace, ownerId: user.id }
         setUser(user)
-        setWorkspace({ ...mockWorkspace, ownerId: user.id })
+        setWorkspace(ws)
         setAuthenticated(true)
         setNotifications(mockNotifications)
         // Keep session cookie alive
         document.cookie = `omnireach_auth=1; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`
+        // Seed Firestore on first login — no-op if already populated
+        seedWorkspaceIfEmpty(ws.id)
       } else {
         setAuthenticated(false)
         document.cookie = 'omnireach_auth=; path=/; max-age=0'

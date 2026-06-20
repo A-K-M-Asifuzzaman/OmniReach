@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function ownsWorkspace(workspaceId) {
+      return isAuth() && (
+        // Workspace owner check — extend when real workspace membership is implemented
+        resource.data.workspaceId == workspaceId
+      );
+    }
+
+    // Contacts
+    match /contacts/{contactId} {
+      allow read, delete: if isAuth() && resource.data.workspaceId != null;
+      allow create: if isAuth() && request.resource.data.workspaceId != null;
+      allow update: if isAuth() && resource.data.workspaceId == request.resource.data.workspaceId;
+    }
+
+    // Conversations
+    match /conversations/{convId} {
+      allow read, write: if isAuth();
+
+      match /messages/{msgId} {
+        allow read, write: if isAuth();
+      }
+    }
+
+    // Campaigns
+    match /campaigns/{campaignId} {
+      allow read, delete: if isAuth() && resource.data.workspaceId != null;
+      allow create: if isAuth() && request.resource.data.workspaceId != null;
+      allow update: if isAuth() && resource.data.workspaceId == request.resource.data.workspaceId;
+    }
+
+    // Templates
+    match /templates/{templateId} {
+      allow read, delete: if isAuth() && resource.data.workspaceId != null;
+      allow create: if isAuth() && request.resource.data.workspaceId != null;
+      allow update: if isAuth() && resource.data.workspaceId == request.resource.data.workspaceId;
+    }
+  }
+}

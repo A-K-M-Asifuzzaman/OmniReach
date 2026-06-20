@@ -16,7 +16,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { mockCampaigns } from '@/lib/mock/campaigns'
+import { useCampaigns } from '@/lib/hooks/useCampaigns'
 import type { Campaign, CampaignStatus } from '@/types'
 
 const CHANNEL_CFG: Record<string, { Icon: React.ElementType; color: string; label: string }> = {
@@ -93,7 +93,7 @@ function StatusBadge({ status }: { status: CampaignStatus }) {
   )
 }
 
-function CampaignRow({ campaign, i }: { campaign: Campaign; i: number }) {
+function CampaignRow({ campaign, i, onDelete }: { campaign: Campaign; i: number; onDelete: () => void }) {
   const deliveredPct = pct(campaign.delivered ?? 0, campaign.sent ?? 0)
   const openPct = pct(campaign.opened ?? 0, campaign.delivered ?? 0)
   const ctrPct = pct(campaign.clicked ?? 0, campaign.delivered ?? 0)
@@ -187,7 +187,7 @@ function CampaignRow({ campaign, i }: { campaign: Campaign; i: number }) {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 text-xs cursor-pointer text-destructive">
+            <DropdownMenuItem onClick={onDelete} className="gap-2 text-xs cursor-pointer text-destructive">
               <Trash2 className="h-3.5 w-3.5" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -198,18 +198,19 @@ function CampaignRow({ campaign, i }: { campaign: Campaign; i: number }) {
 }
 
 export default function CampaignsPage() {
+  const { campaigns, remove } = useCampaigns()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<CampaignStatus | 'all'>('all')
 
   const stats = {
-    total: mockCampaigns.length,
-    running: mockCampaigns.filter(c => c.status === 'running').length,
-    scheduled: mockCampaigns.filter(c => c.status === 'scheduled').length,
-    completed: mockCampaigns.filter(c => c.status === 'completed').length,
-    totalSent: mockCampaigns.reduce((s, c) => s + (c.sent ?? 0), 0),
+    total: campaigns.length,
+    running: campaigns.filter(c => c.status === 'running').length,
+    scheduled: campaigns.filter(c => c.status === 'scheduled').length,
+    completed: campaigns.filter(c => c.status === 'completed').length,
+    totalSent: campaigns.reduce((s, c) => s + (c.sent ?? 0), 0),
   }
 
-  const filtered = mockCampaigns.filter(c => {
+  const filtered = campaigns.filter(c => {
     const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase())
     const matchStatus = statusFilter === 'all' || c.status === statusFilter
     return matchSearch && matchStatus
@@ -265,8 +266,8 @@ export default function CampaignsPage() {
           <div className="flex flex-1 overflow-x-auto gap-0.5 scrollbar-thin">
             {STATUS_TABS.map(tab => {
               const count = tab.id === 'all'
-                ? mockCampaigns.length
-                : mockCampaigns.filter(c => c.status === tab.id).length
+                ? campaigns.length
+                : campaigns.filter(c => c.status === tab.id).length
               return (
                 <button
                   key={tab.id}
@@ -327,7 +328,7 @@ export default function CampaignsPage() {
                 </tr>
               ) : (
                 filtered.map((campaign, i) => (
-                  <CampaignRow key={campaign.id} campaign={campaign} i={i} />
+                  <CampaignRow key={campaign.id} campaign={campaign} i={i} onDelete={() => remove(campaign.id)} />
                 ))
               )}
             </tbody>
