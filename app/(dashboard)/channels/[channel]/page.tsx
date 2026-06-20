@@ -218,7 +218,7 @@ export default function ChannelPage({ params }: { params: Promise<{ channel: str
 
       {/* Hero */}
       <div className={cn('rounded-2xl bg-gradient-to-br p-6 border', config.bg)}>
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20">
               <Icon className="w-8 h-8" style={{ color: config.color }} />

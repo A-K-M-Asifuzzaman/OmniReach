@@ -106,7 +106,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
               </span>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
             <DropdownMenuLabel className="flex items-center justify-between">
               <span>Notifications</span>
               {unread > 0 && (

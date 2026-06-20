@@ -470,26 +470,30 @@ function NotificationsSection() {
     <div className="space-y-6">
       <SectionHeader title="Notifications" description="Choose how and when you're notified" />
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="grid grid-cols-[1fr_auto_auto_auto] border-b bg-muted/20 px-4 py-2.5 gap-4">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Event</p>
-          {NOTIF_CHANNELS.map(ch => (
-            <p key={ch} className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground w-16 text-center capitalize">{ch}</p>
-          ))}
-        </div>
-        <div className="divide-y divide-border/40">
-          {NOTIF_TYPES.map(t => (
-            <div key={t.key} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 px-4 py-3.5">
-              <div>
-                <p className="text-xs font-semibold">{t.label}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{t.description}</p>
-              </div>
+        <div className="overflow-x-auto">
+          <div className="min-w-[420px]">
+            <div className="grid grid-cols-[1fr_auto_auto_auto] border-b bg-muted/20 px-4 py-2.5 gap-4">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Event</p>
               {NOTIF_CHANNELS.map(ch => (
-                <div key={ch} className="flex w-16 justify-center">
-                  <Toggle checked={prefs[t.key][ch]} onChange={() => toggle(t.key, ch)} />
+                <p key={ch} className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground w-16 text-center capitalize">{ch}</p>
+              ))}
+            </div>
+            <div className="divide-y divide-border/40">
+              {NOTIF_TYPES.map(t => (
+                <div key={t.key} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 px-4 py-3.5">
+                  <div>
+                    <p className="text-xs font-semibold">{t.label}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{t.description}</p>
+                  </div>
+                  {NOTIF_CHANNELS.map(ch => (
+                    <div key={ch} className="flex w-16 justify-center">
+                      <Toggle checked={prefs[t.key][ch]} onChange={() => toggle(t.key, ch)} />
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
-          ))}
+          </div>
         </div>
       </div>
       <SaveBar onSave={save} saving={saving} />

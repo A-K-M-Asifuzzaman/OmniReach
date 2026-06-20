@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="flex min-h-screen">
       {/* Left: form panel */}
-      <div className="relative flex flex-1 flex-col items-center justify-center p-6 lg:max-w-[480px]">
+      <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-8 lg:max-w-120">
         {/* Logo */}
         <Link href="/" className="absolute top-6 left-6 flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg brand-gradient shadow-md shadow-purple-500/20">

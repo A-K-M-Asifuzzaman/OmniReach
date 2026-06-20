@@ -207,7 +207,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
         <ResponsiveContainer width="100%" height={280} debounce={1}>
-          <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+          <AreaChart data={chartData} margin={{ top: 0, right: 4, left: -10, bottom: 0 }}>
             <defs>
               {[
                 { id: 'gradSent', color: '#8b5cf6' },
@@ -246,8 +246,15 @@ export default function AnalyticsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/20">
-                  {['Channel', 'Sent', 'Delivery', 'Open Rate', 'Click Rate', 'Revenue'].map(h => (
-                    <th key={h} className="py-2.5 px-4 text-left text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{h}</th>
+                  {[
+                    { label: 'Channel', cls: '' },
+                    { label: 'Sent', cls: 'hidden sm:table-cell' },
+                    { label: 'Delivery', cls: 'hidden sm:table-cell' },
+                    { label: 'Open Rate', cls: 'hidden md:table-cell' },
+                    { label: 'Click Rate', cls: 'hidden md:table-cell' },
+                    { label: 'Revenue', cls: '' },
+                  ].map(h => (
+                    <th key={h.label} className={cn('py-2.5 px-4 text-left text-[10px] font-semibold uppercase tracking-wide text-muted-foreground', h.cls)}>{h.label}</th>
                   ))}
                 </tr>
               </thead>
@@ -264,8 +271,8 @@ export default function AnalyticsPage() {
                           <span className="text-xs font-semibold">{ch.label}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-xs font-semibold tabular-nums">{ch.sent.toLocaleString()}</td>
-                      <td className="py-3 px-4">
+                      <td className="hidden sm:table-cell py-3 px-4 text-xs font-semibold tabular-nums">{ch.sent.toLocaleString()}</td>
+                      <td className="hidden sm:table-cell py-3 px-4">
                         <div className="space-y-1">
                           <div className="flex justify-between text-[10px]">
                             <span className="font-semibold">{ch.deliveryRate}%</span>
@@ -275,7 +282,7 @@ export default function AnalyticsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="hidden md:table-cell py-3 px-4">
                         <div className="space-y-1">
                           <span className="text-[10px] font-semibold">{ch.openRate}%</span>
                           <div className="h-1 w-24 rounded-full bg-muted overflow-hidden">
@@ -283,7 +290,7 @@ export default function AnalyticsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="hidden md:table-cell py-3 px-4">
                         <div className="space-y-1">
                           <span className="text-[10px] font-semibold">{ch.clickRate}%</span>
                           <div className="h-1 w-24 rounded-full bg-muted overflow-hidden">
@@ -349,8 +356,15 @@ export default function AnalyticsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/20">
-                  {['Campaign', 'Channel', 'Sent', 'Open %', 'Click %', 'Revenue'].map(h => (
-                    <th key={h} className="py-2.5 px-4 text-left text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{h}</th>
+                  {[
+                    { label: 'Campaign', cls: '' },
+                    { label: 'Channel', cls: 'hidden sm:table-cell' },
+                    { label: 'Sent', cls: 'hidden md:table-cell' },
+                    { label: 'Open %', cls: 'hidden sm:table-cell' },
+                    { label: 'Click %', cls: 'hidden md:table-cell' },
+                    { label: 'Revenue', cls: '' },
+                  ].map(h => (
+                    <th key={h.label} className={cn('py-2.5 px-4 text-left text-[10px] font-semibold uppercase tracking-wide text-muted-foreground', h.cls)}>{h.label}</th>
                   ))}
                 </tr>
               </thead>
@@ -369,18 +383,18 @@ export default function AnalyticsPage() {
                           <span className="text-xs font-semibold truncate max-w-36">{c.name}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="hidden sm:table-cell py-3 px-4">
                         <div className="flex h-5 w-5 items-center justify-center rounded-md" style={{ background: `${ch?.color ?? '#8b5cf6'}18` }}>
                           <Icon className="h-3 w-3" style={{ color: ch?.color ?? '#8b5cf6' }} />
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-xs tabular-nums">{c.sent.toLocaleString()}</td>
-                      <td className="py-3 px-4">
+                      <td className="hidden md:table-cell py-3 px-4 text-xs tabular-nums">{c.sent.toLocaleString()}</td>
+                      <td className="hidden sm:table-cell py-3 px-4">
                         <span className={cn('text-xs font-semibold', c.openRate > 50 ? 'text-green-500' : c.openRate > 35 ? 'text-blue-400' : 'text-muted-foreground')}>
                           {c.openRate}%
                         </span>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="hidden md:table-cell py-3 px-4">
                         <span className={cn('text-xs font-semibold', c.clickRate > 25 ? 'text-green-500' : 'text-muted-foreground')}>
                           {c.clickRate}%
                         </span>
