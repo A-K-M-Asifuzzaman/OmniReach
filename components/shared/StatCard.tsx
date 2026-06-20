@@ -24,6 +24,32 @@ function useCountUp(target: number, duration = 1200) {
   return count
 }
 
+function Sparkline({ data, color }: { data: number[]; color: string }) {
+  if (data.length < 2) return null
+  const max = Math.max(...data), min = Math.min(...data)
+  const range = max - min || 1
+  const w = 72, h = 20
+  const pts = data.map((v, i) => ({
+    x: (i / (data.length - 1)) * w,
+    y: h - ((v - min) / range) * h * 0.85 - 1.5,
+  }))
+  const d = pts.map(({ x, y }, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
+  const area = `${d} L${w} ${h} L0 ${h}Z`
+  const gid = `sg${color.replace(/[^a-z0-9]/gi, '')}`
+  return (
+    <svg width={w} height={h} className="overflow-visible">
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.2} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${gid})`} />
+      <path d={d} fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 interface StatCardProps {
   title: string
   value: number | string
@@ -34,21 +60,23 @@ interface StatCardProps {
   iconColor?: string
   trend?: number
   status?: 'online' | 'offline' | 'connected' | 'disconnected'
+  sparkline?: number[]
   className?: string
 }
 
-export function StatCard({ title, value, prefix = '', suffix = '', subtitle, icon: Icon, iconColor = '#8b5cf6', trend, status, className }: StatCardProps) {
+export function StatCard({
+  title, value, prefix = '', suffix = '', subtitle,
+  icon: Icon, iconColor = '#8b5cf6', trend, status, sparkline, className,
+}: StatCardProps) {
   const numVal = typeof value === 'number' ? value : parseFloat(String(value).replace(/[^0-9.]/g, '')) || 0
   const animated = useCountUp(numVal)
-  const displayNum = typeof value === 'number'
-    ? animated.toLocaleString()
-    : value
+  const displayNum = typeof value === 'number' ? animated.toLocaleString() : value
 
   return (
     <div className={cn(
       'group relative overflow-hidden rounded-xl border bg-card p-5 transition-all duration-200',
       'hover:-translate-y-0.5 hover:shadow-xl card-top-highlight',
-      className
+      className,
     )}>
       <div
         className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-15"
@@ -80,6 +108,12 @@ export function StatCard({ title, value, prefix = '', suffix = '', subtitle, ico
         </p>
         {subtitle && <p className="mt-1 text-[11px] text-muted-foreground">{subtitle}</p>}
       </div>
+
+      {sparkline && (
+        <div className="mt-3 flex justify-end opacity-70 group-hover:opacity-100 transition-opacity">
+          <Sparkline data={sparkline} color={iconColor} />
+        </div>
+      )}
     </div>
   )
 }
