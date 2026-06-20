@@ -9,6 +9,7 @@ import {
   ChevronLeft, ChevronRight, Search, Settings, LogOut,
   ChevronsUpDown, Building2,
 } from 'lucide-react'
+import { logout as firebaseLogout } from '@/lib/api/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -32,7 +33,9 @@ export function Sidebar({ mobile, onClose }: SidebarProps) {
   const { user, workspace, sidebarCollapsed, toggleSidebar, logout } = useAppStore()
   const collapsed = mobile ? false : sidebarCollapsed
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await firebaseLogout()
+    document.cookie = 'omnireach_auth=; path=/; max-age=0'
     logout()
     router.push('/login')
     onClose?.()

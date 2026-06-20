@@ -6,8 +6,9 @@ import { useAppStore } from '@/lib/store/app'
 import { navGroups } from './nav-items'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import {
-  Bell, Plus, Menu, Sparkles, Wallet, ChevronRight, Check,
+  Bell, Plus, Menu, Sparkles, Wallet, ChevronRight,
 } from 'lucide-react'
+import { logout as firebaseLogout } from '@/lib/api/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -44,7 +45,9 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   const breadcrumb = useBreadcrumb(pathname)
   const unread = mockNotifList.filter(n => !n.read).length
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await firebaseLogout()
+    document.cookie = 'omnireach_auth=; path=/; max-age=0'
     logout()
     router.push('/login')
   }
