@@ -11,7 +11,7 @@ const channels = [
     name: 'WhatsApp Marketing',
     icon: MessageCircle,
     color: '#25D366',
-    href: '/channels/whatsapp',
+    href: '/settings?section=channels',
     health: 98,
     connected: true,
     stat1Label: 'Sent today',
@@ -24,7 +24,7 @@ const channels = [
     name: 'WhatsApp Official',
     icon: MessageCircle,
     color: '#128c7e',
-    href: '/channels/whatsapp',
+    href: '/settings?section=channels',
     health: 100,
     connected: true,
     stat1Label: 'Sent today',
@@ -37,7 +37,7 @@ const channels = [
     name: 'Email Marketing',
     icon: Mail,
     color: '#8b5cf6',
-    href: '/channels/email',
+    href: '/settings?section=channels',
     health: 95,
     connected: true,
     stat1Label: 'Sent today',
@@ -50,7 +50,7 @@ const channels = [
     name: 'Facebook',
     icon: Globe,
     color: '#1877f2',
-    href: '/channels/facebook',
+    href: '/settings?section=channels',
     health: 87,
     connected: true,
     stat1Label: 'Sent today',
@@ -63,7 +63,7 @@ const channels = [
     name: 'Instagram',
     icon: Camera,
     color: '#e1306c',
-    href: '/channels/instagram',
+    href: '/settings?section=channels',
     health: 92,
     connected: true,
     stat1Label: 'Sent today',
@@ -76,7 +76,7 @@ const channels = [
     name: 'Bulk SMS',
     icon: MessageSquare,
     color: '#f59e0b',
-    href: '/channels/sms',
+    href: '/settings?section=channels',
     health: 100,
     connected: true,
     stat1Label: 'Sent today',
@@ -160,7 +160,7 @@ export function ChannelStatusGrid() {
       title="Channel Status"
       description={`${connected}/${channels.length} channels connected`}
       action={
-        <Link href="/channels" className="text-xs text-primary hover:underline">
+        <Link href="/settings?section=channels" className="text-xs text-primary hover:underline">
           Manage
         </Link>
       }

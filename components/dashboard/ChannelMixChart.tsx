@@ -27,7 +27,7 @@ export function ChannelMixChart() {
   return (
     <SectionCard title="Channel Mix" description="Today's message distribution">
       <div className="relative h-44 w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" debounce={1}>
           <PieChart>
             <Pie
               data={mockChannelMix}

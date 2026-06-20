@@ -206,7 +206,7 @@ export default function AnalyticsPage() {
             <p className="text-[11px] text-muted-foreground mt-0.5">Sent · Delivered · Opened · Clicked</p>
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={280}>
+        <ResponsiveContainer width="100%" height={280} debounce={1}>
           <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
             <defs>
               {[
