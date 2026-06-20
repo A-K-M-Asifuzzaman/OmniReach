@@ -5,7 +5,36 @@ import { ConversationList } from '@/components/inbox/ConversationList'
 import { ChatThread } from '@/components/inbox/ChatThread'
 import { ContactInfoPanel } from '@/components/inbox/ContactInfoPanel'
 import { useConversations } from '@/lib/hooks/useConversations'
+import { db } from '@/lib/firebase'
+import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore'
+import { toast } from 'sonner'
 import type { Message } from '@/types'
+
+async function dispatchMessage(channel: string, conv: { id: string; contactPhone?: string; contactEmail?: string; telegramChatId?: string; contact?: { phone?: string; email?: string } }, text: string) {
+  const phone = conv.contactPhone ?? conv.contact?.phone
+  const email = conv.contactEmail ?? conv.contact?.email
+  const chatId = conv.telegramChatId
+
+  if (channel === 'whatsapp' && phone) {
+    await fetch('/api/send/whatsapp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: phone, text }),
+    })
+  } else if (channel === 'email' && email) {
+    await fetch('/api/send/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: email, subject: 'Message from OmniReach', text }),
+    })
+  } else if (channel === 'telegram' && chatId) {
+    await fetch('/api/send/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId, text }),
+    })
+  }
+}
 
 export default function InboxPage() {
   const { conversations, markRead, changeStatus } = useConversations()
@@ -27,9 +56,10 @@ export default function InboxPage() {
     setMobileView('list')
   }, [])
 
-  const handleSend = useCallback((text: string) => {
-    if (!selectedId) return
-    const newMsg: Message = {
+  const handleSend = useCallback(async (text: string) => {
+    if (!selectedId || !selectedConv) return
+
+    const optimistic: Message = {
       id: `msg_sent_${Date.now()}`,
       conversationId: selectedId,
       content: text,
@@ -41,9 +71,31 @@ export default function InboxPage() {
     }
     setSentMessages(prev => ({
       ...prev,
-      [selectedId]: [...(prev[selectedId] ?? []), newMsg],
+      [selectedId]: [...(prev[selectedId] ?? []), optimistic],
     }))
-  }, [selectedId])
+
+    try {
+      // Persist to Firestore
+      await Promise.all([
+        addDoc(collection(db, 'conversations', selectedId, 'messages'), {
+          body: text,
+          direction: 'outbound',
+          status: 'sent',
+          createdAt: serverTimestamp(),
+        }),
+        updateDoc(doc(db, 'conversations', selectedId), {
+          lastMessage: text,
+          lastMessageAt: serverTimestamp(),
+        }),
+      ])
+
+      // Dispatch through the real channel
+      await dispatchMessage(selectedConv.channel, selectedConv as Parameters<typeof dispatchMessage>[1], text)
+    } catch (err) {
+      console.error('Send failed:', err)
+      toast.error('Message saved but delivery failed — check channel config')
+    }
+  }, [selectedId, selectedConv])
 
   return (
     <div className="-m-4 md:-m-6 h-[calc(100vh-3.5rem)] flex overflow-hidden">
