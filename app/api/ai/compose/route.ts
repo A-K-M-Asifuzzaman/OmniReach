@@ -1,5 +1,6 @@
 import OpenAI from 'openai'
 import { NextRequest, NextResponse } from 'next/server'
+import { rateLimit } from '@/lib/utils/rateLimit'
 
 const SYSTEM = `You are OmniReach AI, a marketing message composer for a SaaS platform.
 Generate exactly 3 distinct message variations based on the user's brief.
@@ -8,6 +9,11 @@ Keep each message concise and appropriate for the channel. Use {{variable}} synt
 Never include commentary outside the JSON array.`
 
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
+  if (!rateLimit(`ai:${ip}`, 20, 60_000)) {
+    return NextResponse.json({ error: 'Too many requests — try again in a minute' }, { status: 429 })
+  }
+
   if (!process.env.OPENAI_API_KEY) {
     return NextResponse.json({ error: 'OPENAI_API_KEY not configured' }, { status: 500 })
   }
